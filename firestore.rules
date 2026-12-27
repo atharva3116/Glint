@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Hardened Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function isValidConnectedApps(apps) {
+      return apps is list
+        && apps.size() <= 3
+        && apps.hasOnly(['linkedin', 'gmail', 'discord'])
+        && (apps.size() == 0 || apps[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'provider', 'connectedApps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'provider', 'connectedApps', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.provider in ['google', 'email']
+        && isValidConnectedApps(data.connectedApps)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRadarScan(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'person', 'role', 'company', 'platform', 'intent',
+          'priority', 'shadow_link', 'reply', 'resolved', 'sourceLabel',
+          'analyzedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'person', 'role', 'company', 'platform', 'intent',
+          'priority', 'shadow_link', 'reply', 'resolved', 'sourceLabel',
+          'analyzedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.person is string && data.person.size() >= 1 && data.person.size() <= 120
+        && data.role is string && data.role.size() <= 160
+        && data.company is string && data.company.size() <= 120
+        && data.platform in ['linkedin', 'discord', 'gmail']
+        && data.intent is string && data.intent.size() <= 240
+        && data.priority is int && data.priority >= 1 && data.priority <= 5
+        && data.shadow_link is string && data.shadow_link.size() <= 240
+        && data.reply is string && data.reply.size() <= 2000
+        && data.resolved is bool
+        && data.sourceLabel is string && data.sourceLabel.size() <= 160
+        && data.analyzedAt is string && data.analyzedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- /users/{userId} (PII Isolated, Owner-Only) ----------
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().provider == existing().provider
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'connectedApps', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      // ---------- /users/{userId}/radarRecords/{recordId} ----------
+      match /radarRecords/{recordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && isValidRadarScan(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && isValidRadarScan(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly(['resolved', 'updatedAt'])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['reply', 'updatedAt']))
+          );
+
+        allow delete: if isVerified() && isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      }
+    }
+  }
+}

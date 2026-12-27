@@ -1,0 +1,6 @@
+{
+  "name": "GLINT — AI Social Radar & Career Intelligence",
+  "description": "Cursor-driven grass hills landing experience paired with the GLINT multimodal AI agent pipeline for analyzing LinkedIn, Discord, and Gmail screenshots.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

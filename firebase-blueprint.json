@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Glint user account metadata and connected messaging platforms.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Primary verified email address of the user.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name shown in the Glint navbar and onboarding.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "provider": {
+          "type": "string",
+          "description": "Authentication provider used to create or access this profile.",
+          "enum": ["google", "email"]
+        },
+        "connectedApps": {
+          "type": "array",
+          "description": "Platforms selected by the user during onboarding (linkedin, gmail, discord)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded at account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded at last profile or connected-apps update."
+        }
+      },
+      "required": ["uid", "email", "name", "provider", "connectedApps", "createdAt", "updatedAt"]
+    },
+    "RadarScan": {
+      "title": "RadarScan",
+      "description": "Structured career-signal dossier extracted from an uploaded screenshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this scan.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "person": {
+          "type": "string",
+          "description": "Extracted sender name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Extracted sender role or title.",
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "description": "Extracted organization or company.",
+          "maxLength": 120
+        },
+        "platform": {
+          "type": "string",
+          "description": "Source messaging platform detected in the screenshot.",
+          "enum": ["linkedin", "discord", "gmail"]
+        },
+        "intent": {
+          "type": "string",
+          "description": "Detected intent summary.",
+          "maxLength": 240
+        },
+        "priority": {
+          "type": "number",
+          "description": "Urgency score between 1 and 5."
+        },
+        "shadow_link": {
+          "type": "string",
+          "description": "Resolved routing handle or contact address.",
+          "maxLength": 240
+        },
+        "reply": {
+          "type": "string",
+          "description": "Drafted high-EQ reply text.",
+          "maxLength": 2000
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether the user marked this signal as handled."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Filename or sample label of the analyzed screenshot.",
+          "maxLength": 160
+        },
+        "analyzedAt": {
+          "type": "string",
+          "description": "ISO timestamp string generated at analysis completion.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded on document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded on last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "person",
+        "role",
+        "company",
+        "platform",
+        "intent",
+        "priority",
+        "shadow_link",
+        "reply",
+        "resolved",
+        "sourceLabel",
+        "analyzedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing verified email, display name, auth provider, and connected platforms."
+    },
+    "/users/{userId}/radarRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/RadarScan" },
+      "description": "User-owned career-signal scan dossiers saved from the Glint screenshot scanner."
+    }
+  }
+}
