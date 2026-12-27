@@ -41,10 +41,13 @@ export async function sendOtp(email, name) {
   }
 
   try {
+    const emailRedirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
     const { error } = await supabase.auth.signInWithOtp({
       email: cleanEmail,
       options: {
         shouldCreateUser: true,
+        ...(emailRedirectTo ? { emailRedirectTo } : {}),
         ...(cleanName ? { data: { full_name: cleanName } } : {}),
       },
     });
@@ -105,10 +108,13 @@ export async function signInWithGoogle() {
     return { error: MISSING_CONFIG_ERROR };
   }
   try {
-    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const redirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: redirectTo ? { redirectTo } : undefined,
+      options: {
+        ...(redirectTo ? { redirectTo } : {}),
+      },
     });
     if (error) {
       return { error: formatSupabaseError(error, 'Could not start Google sign-in.') };

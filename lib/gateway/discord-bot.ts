@@ -38,10 +38,11 @@ function truncateField(text: string, max = 1020): string {
 }
 
 function getAnalyzeApiUrl(): string {
+  const vercelUrl = process.env.VERCEL_URL?.trim();
   const base =
     process.env.GLINT_API_BASE_URL?.trim() ||
     process.env.APP_URL?.trim() ||
-    'http://localhost:3000';
+    (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:3000');
   return `${base.replace(/\/+$/, '')}/api/analyze`;
 }
 
