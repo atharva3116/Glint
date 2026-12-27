@@ -584,37 +584,109 @@ export default function GlintScanner({
       return;
     }
 
+    const title = 'Glint Alert Test';
+    const body = 'Delayed-reply & ghost-risk alerts are active!';
+    const options: NotificationOptions = {
+      body,
+      icon: '/favicon.ico',
+      tag: 'glint-alert-test',
+    };
+
     try {
       let permission = Notification.permission;
       if (permission === 'default') {
         permission = await Notification.requestPermission();
       }
-      if (permission !== 'granted') {
-        showToast('Allow browser notifications to trigger a test alert.', 'info');
+
+      if (permission === 'denied') {
+        showToast(
+          'Notifications are blocked. Enable notifications for this site in your browser settings and try again.',
+          'error'
+        );
         return;
       }
 
-      try {
-        new Notification('Glint Reminder', {
-          body: 'You have a high-priority reply waiting!',
-          icon: '/favicon.ico',
-        });
-      } catch {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.ready;
-          await reg.showNotification('Glint Reminder', {
-            body: 'You have a high-priority reply waiting!',
-            icon: '/favicon.ico',
-          });
+      if (permission !== 'granted') {
+        showToast('Notification permission was not granted. Please allow alerts to test.', 'error');
+        return;
+      }
+
+      let delivered = false;
+      let lastError: unknown = null;
+
+      // 1. Prefer an already-active Service Worker registration (supports desktop, mobile & PWA).
+      if ('serviceWorker' in navigator) {
+        try {
+          const existingReg =
+            (await navigator.serviceWorker.getRegistration('/sw.js')) ||
+            (await navigator.serviceWorker.getRegistration());
+
+          if (existingReg && existingReg.active && typeof existingReg.showNotification === 'function') {
+            await existingReg.showNotification(title, {
+              ...options,
+              data: { url: '/' },
+            });
+            delivered = true;
+          }
+        } catch (swErr) {
+          lastError = swErr;
         }
       }
+
+      // 2. Otherwise trigger a real native browser notification directly.
+      if (!delivered) {
+        try {
+          const notification = new Notification(title, options);
+          notification.onclick = () => {
+            window.focus();
+            notification.close();
+          };
+          delivered = true;
+        } catch (nativeErr) {
+          lastError = nativeErr;
+        }
+      }
+
+      // 3. Fallback for browsers (e.g., Chrome Android) that disallow `new Notification()` without a SW.
+      if (!delivered && 'serviceWorker' in navigator) {
+        try {
+          const registered = await navigator.serviceWorker.register('/sw.js');
+          const activeReg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise<ServiceWorkerRegistration>((_, reject) =>
+              window.setTimeout(
+                () => reject(new Error('Service worker activation timed out.')),
+                4000
+              )
+            ),
+          ]);
+          const targetReg = activeReg || registered;
+          if (targetReg && typeof targetReg.showNotification === 'function') {
+            await targetReg.showNotification(title, {
+              ...options,
+              data: { url: '/' },
+            });
+            delivered = true;
+          }
+        } catch (fallbackSwErr) {
+          lastError = fallbackSwErr;
+        }
+      }
+
+      if (!delivered) {
+        throw lastError instanceof Error
+          ? lastError
+          : new Error('The browser blocked or could not display the notification.');
+      }
+
       setPushEnabled(true);
       showToast('Test alert sent!', 'success');
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Could not send test notification.',
-        'error'
-      );
+      const message =
+        err instanceof Error && err.message
+          ? `Could not send test notification: ${err.message}`
+          : 'Could not send test notification. Check your browser notification permissions.';
+      showToast(message, 'error');
     }
   };
 
