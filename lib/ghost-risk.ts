@@ -9,6 +9,9 @@ export interface GhostRiskContext {
   platform?: string;
   analyzedAt?: string;
   replied?: boolean;
+  is_interview_related?: boolean;
+  is_financial_or_career_lead?: boolean;
+  estimated_value_at_risk?: number;
 }
 
 export interface GhostRiskEstimate {
@@ -26,10 +29,13 @@ const TIER_1_RE =
   /\b(?:nvidia|google|openai|anthropic|stripe|meta|apple|microsoft|amazon|deepmind|tesla|netflix|uber|databricks|snowflake|palantir|figma|vercel|linear|recruiter|talent|hiring\s+manager|final\s+round|onsite|offer|staff\s+engineer|principal|director|vp|ceo|cto|head\s+of|swe|ml\s+engineer|software\s+engineer|internship)\b/i;
 
 const TIER_2_RE =
-  /\b(?:research|lab|professor|dr\.|faculty|phd|ra|fellowship|grant|startup|seed|founder|co-?founder|partner|investor|vc|advisor|interview)\b/i;
+  /\b(?:research|lab|professor|dr\.|faculty|phd|ra|fellowship|grant|startup|seed|founder|co-?founder|partner|investor|vc|advisor|interview|freelance|client|contract|consulting)\b/i;
 
 const TIER_3_RE =
-  /\b(?:hackathon|team|demo|project|build|club|mentor|speaker|workshop|competition|collab|collaboration|invite)\b/i;
+  /\b(?:collab|collaboration|project\s+lead|paid|bounty|sponsor|partnership)\b/i;
+
+const NON_LEAD_RE =
+  /\b(?:hackathon\s+announcement|event\s+announcement|community\s+update|newsletter|digest|promo|promotional|casual\s+chat|server\s+announcement|workshop\s+reminder|general\s+chat|meme|giveaway|club\s+update|rsvp|reminder)\b/i;
 
 const URGENCY_TABLE: Record<1 | 2 | 3 | 4 | 5, { mult: number; label: string }> = {
   5: { mult: 1.25, label: 'P5 · Critical' },
@@ -54,12 +60,12 @@ function resolveOpportunityTier(context?: GhostRiskContext): { baseAmount: numbe
     return { baseAmount: 12_000, tierLabel: 'Tier 1 · Technical recruiting / leadership' };
   }
   if (TIER_2_RE.test(haystack)) {
-    return { baseAmount: 5_500, tierLabel: 'Tier 2 · Research / early-stage opportunity' };
+    return { baseAmount: 5_500, tierLabel: 'Tier 2 · Research / early-stage / client lead' };
   }
   if (TIER_3_RE.test(haystack)) {
-    return { baseAmount: 2_200, tierLabel: 'Tier 3 · Hackathon / team collaboration' };
+    return { baseAmount: 2_200, tierLabel: 'Tier 3 · Project / partnership opportunity' };
   }
-  return { baseAmount: 1_500, tierLabel: 'Standard · General career networking' };
+  return { baseAmount: 1_500, tierLabel: 'Standard · Career networking lead' };
 }
 
 function resolveDelayDecay(context?: GhostRiskContext): { mult: number; label: string } {
@@ -92,11 +98,35 @@ function resolveDelayDecay(context?: GhostRiskContext): { mult: number; label: s
  * Calculates a transparent USD opportunity-cost heuristic ("Est. Value at Risk")
  * using already-extracted fields (zero extra API calls):
  * Opportunity tier base * Urgency multiplier * Reply-delay decay.
+ *
+ * Strictly returns $0 when the message is not classified as a financial or career lead.
  */
 export function computeGhostRisk(priority: number, context?: GhostRiskContext): GhostRiskEstimate {
   const clamped = clampGhostPriority(priority);
-  const { baseAmount, tierLabel } = resolveOpportunityTier(context);
   const { mult: urgencyMultiplier, label: urgencyLabel } = URGENCY_TABLE[clamped];
+
+  const haystack = `${context?.role ?? ''} ${context?.company ?? ''} ${context?.intent ?? ''}`.trim();
+  const explicitlyNotLead =
+    context?.is_financial_or_career_lead === false ||
+    context?.estimated_value_at_risk === 0 ||
+    (context?.is_financial_or_career_lead === undefined &&
+      context?.is_interview_related !== true &&
+      NON_LEAD_RE.test(haystack));
+
+  if (explicitlyNotLead) {
+    return {
+      amount: 0,
+      formatted: '$0',
+      tierLabel: 'No career/ghost risk detected',
+      baseAmount: 0,
+      urgencyMultiplier: 0,
+      urgencyLabel,
+      decayMultiplier: 0,
+      decayLabel: 'No career/ghost risk detected',
+    };
+  }
+
+  const { baseAmount, tierLabel } = resolveOpportunityTier(context);
   const { mult: decayMultiplier, label: decayLabel } = resolveDelayDecay(context);
 
   const raw = baseAmount * urgencyMultiplier * decayMultiplier;

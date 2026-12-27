@@ -461,6 +461,9 @@ export default function GlintScanner({
       platform: result.platform,
       analyzedAt: matched?.analyzedAt,
       replied: matched?.replied,
+      is_interview_related: result.is_interview_related,
+      is_financial_or_career_lead: result.is_financial_or_career_lead,
+      estimated_value_at_risk: result.estimated_value_at_risk,
     });
   }, [result, activeRecordId, records]);
 
@@ -476,6 +479,12 @@ export default function GlintScanner({
 
   const jsonOutput = useMemo(() => {
     if (!result) return '';
+    const isInterview = result.is_interview_related === true;
+    const isLead = result.is_financial_or_career_lead === true;
+    const estimatedRisk =
+      typeof result.estimated_value_at_risk === 'number'
+        ? result.estimated_value_at_risk
+        : ghostRisk?.amount ?? 0;
     return JSON.stringify(
       {
         person: result.person,
@@ -484,12 +493,15 @@ export default function GlintScanner({
         platform: result.platform,
         intent: result.intent,
         priority: result.priority,
+        is_interview_related: isInterview,
+        is_financial_or_career_lead: isLead,
+        estimated_value_at_risk: estimatedRisk,
         shadow_link: result.shadow_link,
         ...(result.shadow_link_source ? { shadow_link_source: result.shadow_link_source } : {}),
-        ghost_risk_value: ghostRisk?.formatted ?? result.ghost_risk_value,
+        ghost_risk_value: estimatedRisk === 0 ? '$0' : ghostRisk?.formatted ?? result.ghost_risk_value,
         ...(teleportUrl ? { teleport_url: teleportUrl } : {}),
         reply: editableReply,
-        ...(result.interview_prep ? { interview_prep: result.interview_prep } : {}),
+        ...(isInterview && result.interview_prep ? { interview_prep: result.interview_prep } : {}),
       },
       null,
       2
@@ -1225,25 +1237,36 @@ export default function GlintScanner({
                         <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-500 whitespace-nowrap">
                           Est. Value at Risk
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setShowRiskBreakdown((prev) => !prev)}
-                          aria-expanded={showRiskBreakdown}
-                          aria-controls="ghost-risk-breakdown"
-                          className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#5b7cf0] hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap"
-                        >
-                          Why this value?
-                          <ChevronDown
-                            className={`w-3 h-3 transition-transform duration-150 ${
-                              showRiskBreakdown ? 'rotate-180' : ''
-                            }`}
-                            strokeWidth={2.2}
-                          />
-                        </button>
+                        {ghostRisk.amount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowRiskBreakdown((prev) => !prev)}
+                            aria-expanded={showRiskBreakdown}
+                            aria-controls="ghost-risk-breakdown"
+                            className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[#5b7cf0] hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap"
+                          >
+                            Why this value?
+                            <ChevronDown
+                              className={`w-3 h-3 transition-transform duration-150 ${
+                                showRiskBreakdown ? 'rotate-180' : ''
+                              }`}
+                              strokeWidth={2.2}
+                            />
+                          </button>
+                        )}
                       </div>
-                      <div className="text-xl font-semibold leading-tight tracking-[-0.02em] tabular-nums text-slate-900 mt-0.5">
-                        {ghostRisk.formatted}
+                      <div
+                        className={`text-xl font-semibold leading-tight tracking-[-0.02em] tabular-nums mt-0.5 ${
+                          ghostRisk.amount === 0 ? 'text-slate-600' : 'text-slate-900'
+                        }`}
+                      >
+                        {ghostRisk.amount === 0 ? '$0' : ghostRisk.formatted}
                       </div>
+                      {ghostRisk.amount === 0 && (
+                        <div className="text-[10.5px] text-slate-500 mt-0.5 whitespace-nowrap">
+                          No career/ghost risk detected
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1260,7 +1283,7 @@ export default function GlintScanner({
               </div>
 
               <AnimatePresence initial={false}>
-                {ghostRisk && showRiskBreakdown && (
+                {ghostRisk && ghostRisk.amount > 0 && showRiskBreakdown && (
                   <motion.div
                     id="ghost-risk-breakdown"
                     initial={{ opacity: 0, y: -6 }}
@@ -1495,7 +1518,7 @@ export default function GlintScanner({
                 </div>
               </motion.div>
 
-              {result.interview_prep && (
+              {result.is_interview_related === true && result.interview_prep && (
                 <div className="rounded-xl border border-[#0b1d3a]/12 overflow-hidden bg-[#f6f8fc]">
                   {/* Navy Executive Banner */}
                   <div className="px-4 py-3 bg-[#0e1f3d] text-white flex flex-wrap items-center justify-between gap-3">
@@ -1832,7 +1855,7 @@ export default function GlintScanner({
                         <td className="py-3.5 px-4 text-xs text-[#1d2f4f]/85 max-w-[240px]">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="truncate">{rec.intent}</span>
-                            {rec.interview_prep && (
+                            {rec.is_interview_related === true && rec.interview_prep && (
                               <GraduationCap
                                 className="w-3.5 h-3.5 text-[#5b7cf0] shrink-0"
                                 strokeWidth={2}
@@ -1849,17 +1872,26 @@ export default function GlintScanner({
                         </td>
                         <td className="py-3.5 px-4 text-xs font-semibold tabular-nums" style={{ color: meta.text }}>
                           <div>P{rec.priority} · {meta.label}</div>
-                          <div className="text-[11px] font-medium text-[#1d2f4f]/70 mt-0.5 tabular-nums">
-                            {computeGhostRisk(rec.priority, {
+                          {(() => {
+                            const rowRisk = computeGhostRisk(rec.priority, {
                               role: rec.role,
                               company: rec.company,
                               intent: rec.intent,
                               platform: rec.platform,
                               analyzedAt: rec.analyzedAt,
                               replied: rec.replied,
-                            }).formatted}{' '}
-                            est. risk
-                          </div>
+                              is_interview_related: rec.is_interview_related,
+                              is_financial_or_career_lead: rec.is_financial_or_career_lead,
+                              estimated_value_at_risk: rec.estimated_value_at_risk,
+                            });
+                            return (
+                              <div className="text-[11px] font-medium text-[#1d2f4f]/70 mt-0.5 tabular-nums">
+                                {rowRisk.amount === 0
+                                  ? '$0 · No risk detected'
+                                  : `${rowRisk.formatted} est. risk`}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#1d2f4f]/75 font-mono max-w-[220px] truncate">
                           {rec.shadow_link}

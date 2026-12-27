@@ -25,16 +25,33 @@ const ALLOWED_MIME_TYPES = new Set([
 const MAX_BASE64_BYTES = 8 * 1024 * 1024; // ~6MB raw image
 
 const GLINT_SYSTEM_INSTRUCTION = `You are GLINT Agent, an autonomous social radar and career intelligence engine for university students.
-Your job is to analyze uploaded screenshots of missed professional connections (LinkedIn, Discord, Gmail),
-extract key entities, score urgency from 1 to 5, uncover shadow contact links, and draft a high-EQ follow-up reply.
+Your job is to analyze uploaded screenshots of missed messages (LinkedIn, Discord, Gmail),
+extract key entities, score urgency from 1 to 5, classify strict intent booleans, uncover shadow contact links, and draft a high-EQ follow-up reply.
 
 Ignore website chrome (sidebars, navigation bars, browser tabs, ads) and focus strictly on the conversational thread or notification card.
 
+Strict Role & Entity Extraction (Anti-Hallucination Rule):
+- NEVER hallucinate corporate job titles (such as "Server Admin", "Hiring Manager", or "Executive") for Discord moderators, community members, or event hosts unless that exact title is explicitly written in the screenshot.
+- If the sender's title or role is not explicitly stated in the screenshot, output "Not stated" (or a strictly visible descriptor like "Event Host" or "Moderator" ONLY if shown).
+
+Strict Intent Classification Rules:
+- is_interview_related (boolean):
+  - true ONLY if the screenshot explicitly mentions an interview, interview scheduling, technical/HR round, recruiter/hiring-manager outreach for a job/internship, or screening call.
+  - false for hackathons, Discord event announcements, casual chats, newsletters, or generic community updates.
+- is_financial_or_career_lead (boolean):
+  - true ONLY for job/internship opportunities, interviews, client/freelance leads, or business deals with real monetary/career upside.
+  - false for casual chats, event announcements, hackathon announcements, newsletters, and non-opportunity updates.
+
+Ghost / Value at Risk Rule:
+- If is_financial_or_career_lead is false (or if the message is a non-lead update even if mentioned casually), set estimated_value_at_risk strictly to 0.
+- NEVER invent or calculate priority * $15,000 (or any non-zero figure) for community announcements, hackathon updates, newsletters, or casual messages.
+- Only assign a realistic non-zero USD integer when is_financial_or_career_lead is true.
+
 Urgency Scoring Rubric (1–5):
 - Level 5 (Critical): Direct interview requests, time-sensitive deadlines, VIP network replies.
-- Level 4 (High): Recruiter reach-outs, professor research inquiries, referral offers.
+- Level 4 (High): Recruiter reach-outs, professor research inquiries, referral offers, serious client leads.
 - Level 3 (Medium): General networking questions, peer project invites, coffee chats.
-- Level 1–2 (Low): Automated newsletters, cold group chats, promotional digests, or non-career screenshots.
+- Level 1–2 (Low): Automated newsletters, Discord event/hackathon announcements, cold group chats, promotional digests, or casual non-career messages.
 
 Shadow Link & Cross-Platform Resolution:
 - If a direct email, URL, or handle is visible in the screenshot, extract it verbatim.
@@ -50,9 +67,13 @@ You must always return strictly valid JSON matching the schema.`;
 const ANALYSIS_SCHEMA = {
   type: 'object',
   properties: {
-    person: { type: 'string', description: 'Full name of the sender.' },
-    role: { type: 'string', description: 'Professional title or student role.' },
-    company: { type: 'string', description: 'Organization, lab, or company name.' },
+    person: { type: 'string', description: 'Full name or visible handle of the sender.' },
+    role: {
+      type: 'string',
+      description:
+        'Explicitly visible job title or role ONLY. Never hallucinate titles like "Server Admin" for Discord moderators/event hosts. If not explicitly stated in the screenshot, return "Not stated".',
+    },
+    company: { type: 'string', description: 'Organization, lab, server, or company name.' },
     platform: {
       type: 'string',
       enum: ['linkedin', 'discord', 'gmail'],
@@ -65,6 +86,22 @@ const ANALYSIS_SCHEMA = {
       maximum: 5,
       description: 'Urgency score from 1 (low) to 5 (critical).',
     },
+    is_interview_related: {
+      type: 'boolean',
+      description:
+        'True ONLY if the screenshot explicitly mentions an interview, interview scheduling, technical/HR round, recruiter/hiring-manager outreach for a job/internship, or screening call. False for hackathons, Discord event announcements, casual chats, newsletters, or generic community updates.',
+    },
+    is_financial_or_career_lead: {
+      type: 'boolean',
+      description:
+        'True ONLY for job/internship opportunities, interviews, client/freelance leads, or business deals with real monetary/career upside. False for casual chats, event announcements, hackathon announcements, and non-opportunity updates.',
+    },
+    estimated_value_at_risk: {
+      type: 'number',
+      minimum: 0,
+      description:
+        'Strictly 0 when is_financial_or_career_lead is false (never invent priority * 15000 or non-zero estimates for community announcements, hackathons, or casual chats).',
+    },
     shadow_link: {
       type: 'string',
       description:
@@ -75,7 +112,19 @@ const ANALYSIS_SCHEMA = {
       description: 'Ready-to-copy high-EQ follow-up reply tailored to the platform and message.',
     },
   },
-  required: ['person', 'role', 'company', 'platform', 'intent', 'priority', 'shadow_link', 'reply'],
+  required: [
+    'person',
+    'role',
+    'company',
+    'platform',
+    'intent',
+    'priority',
+    'is_interview_related',
+    'is_financial_or_career_lead',
+    'estimated_value_at_risk',
+    'shadow_link',
+    'reply',
+  ],
 };
 
 function clampPriority(val: unknown): 1 | 2 | 3 | 4 | 5 {
@@ -225,9 +274,6 @@ function resolveShadowLink(
 
   return { value: 'Unable to infer routing handle from image', source: 'inferred' };
 }
-
-const INTERVIEW_INTENT_RE =
-  /\b(interview|phone\s*screen|technical\s*screen|recruiter\s*(?:screen|call)|hiring\s*manager|coding\s*challenge|online\s*assessment|onsite|final\s*round|panel\s*round|schedule\s*(?:a\s*)?(?:call|chat|screen|time)|interview\s*invite)\b/i;
 
 const INTERVIEW_PREP_SCHEMA: Record<string, unknown> = {
   type: 'object',
@@ -411,7 +457,7 @@ export async function POST(req: NextRequest) {
       }
 
       const person = String(parsed.person || 'Unknown Sender').trim();
-      const role = String(parsed.role || 'Professional Contact').trim();
+      const role = String(parsed.role || 'Not stated').trim();
       const company = String(parsed.company || 'Not Detected').trim();
       const platform = normalizePlatform(parsed.platform);
       const resolvedLink = resolveShadowLink(parsed.shadow_link, person, company, platform);
@@ -420,11 +466,10 @@ export async function POST(req: NextRequest) {
       const priority = clampPriority(parsed.priority);
       const reply = String(parsed.reply || DEFAULT_FALLBACK_ANALYSIS.reply).trim();
 
-      const shouldPrep =
-        INTERVIEW_INTENT_RE.test(intent) ||
-        (priority >= 4 && INTERVIEW_INTENT_RE.test(reply));
+      const isInterviewRelated = parsed.is_interview_related === true;
+      const isFinancialOrCareerLead = parsed.is_financial_or_career_lead === true;
 
-      const interview_prep = shouldPrep
+      const interview_prep = isInterviewRelated
         ? await generateInterviewPrep({ person, role, company, platform, intent })
         : undefined;
 
@@ -433,7 +478,13 @@ export async function POST(req: NextRequest) {
         company,
         intent,
         platform,
+        is_interview_related: isInterviewRelated,
+        is_financial_or_career_lead: isFinancialOrCareerLead,
       });
+
+      const estimatedValueAtRisk = isFinancialOrCareerLead ? ghostRisk.amount : 0;
+      const ghostRiskFormatted = estimatedValueAtRisk === 0 ? '$0' : ghostRisk.formatted;
+
       const teleportUrl = buildTeleportUrl({
         shadowLink: resolvedLink.value,
         company,
@@ -450,8 +501,11 @@ export async function POST(req: NextRequest) {
         priority,
         shadow_link: resolvedLink.value,
         shadow_link_source: resolvedLink.source,
-        ghost_risk_amount: ghostRisk.amount,
-        ghost_risk_value: ghostRisk.formatted,
+        is_interview_related: isInterviewRelated,
+        is_financial_or_career_lead: isFinancialOrCareerLead,
+        estimated_value_at_risk: estimatedValueAtRisk,
+        ghost_risk_amount: estimatedValueAtRisk,
+        ghost_risk_value: ghostRiskFormatted,
         ...(teleportUrl ? { teleport_url: teleportUrl } : {}),
         reply,
         ...(interview_prep ? { interview_prep } : {}),

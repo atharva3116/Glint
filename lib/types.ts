@@ -16,6 +16,9 @@ export interface GlintAnalysis {
   priority: 1 | 2 | 3 | 4 | 5;
   shadow_link: string;
   shadow_link_source?: 'verified' | 'inferred';
+  is_interview_related?: boolean;
+  is_financial_or_career_lead?: boolean;
+  estimated_value_at_risk?: number;
   ghost_risk_amount?: number;
   ghost_risk_value?: string;
   teleport_url?: string;
@@ -67,12 +70,17 @@ export interface NetworkPulseResponse {
 
 export const DEFAULT_FALLBACK_ANALYSIS: GlintAnalysis = {
   person: 'Unknown Sender',
-  role: 'Professional Contact',
+  role: 'Not stated',
   company: 'Not Detected',
   platform: 'linkedin',
   intent: 'General Networking',
   priority: 1,
   shadow_link: 'Unable to infer routing handle from image',
+  is_interview_related: false,
+  is_financial_or_career_lead: false,
+  estimated_value_at_risk: 0,
+  ghost_risk_amount: 0,
+  ghost_risk_value: '$0',
   reply:
     'Hi there — thanks for reaching out! I wanted to make sure I followed up properly. Could you share a quick note on what you had in mind and the best time to connect?',
   fallback_used: true,
