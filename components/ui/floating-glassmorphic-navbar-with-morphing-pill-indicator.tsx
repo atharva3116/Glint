@@ -286,7 +286,7 @@ export function Component({
   }, [open]);
 
   const ctaClasses =
-    'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--glint-cta-bg)] px-5 text-sm font-medium text-[var(--glint-cta-text)] shadow-[var(--glint-shadow)] outline-none transform-gpu transition-[transform,opacity,background-color,box-shadow] duration-150 hover:bg-[var(--glint-cta-hover)] focus-visible:ring-2 focus-visible:ring-[var(--glint-accent)] focus-visible:ring-offset-2 active:scale-[0.97] cursor-pointer border-0';
+    'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--glint-cta-bg)] px-5 text-sm font-medium text-[var(--glint-cta-text)] shadow-[var(--glint-shadow)] outline-none transition-[transform,opacity,background-color,box-shadow] duration-150 hover:bg-[var(--glint-cta-hover)] focus-visible:ring-2 focus-visible:ring-[var(--glint-accent)] focus-visible:ring-offset-2 active:scale-[0.97] cursor-pointer border-0';
 
   return (
     <header className={cn('pointer-events-none z-50 flex justify-center px-3', POSITION[position], className)}>
@@ -300,7 +300,7 @@ export function Component({
         <nav
           aria-label="Main"
           className={cn(
-            'relative flex items-center justify-between gap-2 rounded-full border border-[var(--glint-border)] px-2 py-2 backdrop-blur-xl backdrop-saturate-150 transform-gpu will-change-transform isolate [backface-visibility:hidden] transition-[background-color,box-shadow,border-color] duration-300 md:gap-4',
+            'relative flex items-center justify-between gap-2 rounded-full border border-[var(--glint-border)] px-2 py-2 backdrop-blur-xl backdrop-saturate-150 isolate transition-[background-color,box-shadow,border-color] duration-300 md:gap-4',
             scrolled
               ? 'bg-[var(--glint-nav-bg-scrolled)] shadow-[var(--glint-shadow-strong)]'
               : 'bg-[var(--glint-nav-bg)] shadow-[var(--glint-shadow)]'
@@ -370,19 +370,19 @@ export function Component({
             <span aria-hidden="true" className="relative block h-3.5 w-5">
               <span
                 className={cn(
-                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transform-gpu transition-[transform,opacity] duration-200 motion-reduce:transition-none',
+                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transition-[transform,opacity] duration-200 motion-reduce:transition-none',
                   open ? 'rotate-45' : '-translate-y-1.5'
                 )}
               />
               <span
                 className={cn(
-                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transform-gpu transition-[transform,opacity] duration-150 motion-reduce:transition-none',
+                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transition-[transform,opacity] duration-150 motion-reduce:transition-none',
                   open ? 'scale-x-0 opacity-0' : 'opacity-100'
                 )}
               />
               <span
                 className={cn(
-                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transform-gpu transition-[transform,opacity] duration-200 motion-reduce:transition-none',
+                  'absolute left-0 top-1.5 block h-0.5 w-5 rounded-full bg-current transition-[transform,opacity] duration-200 motion-reduce:transition-none',
                   open ? '-rotate-45' : 'translate-y-1.5'
                 )}
               />
@@ -401,7 +401,7 @@ export function Component({
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
               transition={reduceMotion ? { duration: 0.1 } : SPRING}
               style={{ transformOrigin: 'top center' }}
-              className="absolute inset-x-0 top-full mt-2 rounded-3xl border border-[var(--glint-border)] bg-[var(--glint-nav-bg-scrolled)] p-2 shadow-[var(--glint-shadow-strong)] backdrop-blur-xl backdrop-saturate-150 transform-gpu will-change-transform isolate [backface-visibility:hidden] md:hidden"
+              className="absolute inset-x-0 top-full mt-2 rounded-3xl border border-[var(--glint-border)] bg-[var(--glint-nav-bg-scrolled)] p-2 shadow-[var(--glint-shadow-strong)] backdrop-blur-xl backdrop-saturate-150 isolate md:hidden"
             >
               <NavLinks
                 items={navItems}

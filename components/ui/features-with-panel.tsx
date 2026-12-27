@@ -568,12 +568,12 @@ export default function FeaturesWithPanel({
                 return (
                   <motion.li
                     key={item.title}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 'some' }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{
-                      duration: 0.38,
-                      delay: index * 0.04,
+                      duration: 0.25,
+                      delay: index * 0.02,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     onClick={() => setActive(index)}
@@ -632,7 +632,7 @@ export default function FeaturesWithPanel({
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                          className="w-full overflow-hidden transform-gpu will-change-transform lg:hidden"
+                          className="w-full overflow-hidden lg:hidden"
                         >
                           <Card className="relative mt-4 aspect-4/3 w-full overflow-hidden border-[#0b1d3a]/10 bg-[#f6f8fc] p-0 shadow-sm">
                             <div className="absolute inset-0">
@@ -648,7 +648,7 @@ export default function FeaturesWithPanel({
             </ul>
           </div>
 
-          <div className="sticky top-24 hidden transform-gpu isolate [backface-visibility:hidden] lg:block">
+          <div className="sticky top-24 hidden isolate lg:block">
             <Card className="relative aspect-4/3 w-full overflow-hidden border-[#0b1d3a]/10 bg-[#f6f8fc] p-0 shadow-[0_24px_56px_-26px_rgba(11,29,58,0.22)]">
               <AnimatePresence mode="wait">
                 <motion.div

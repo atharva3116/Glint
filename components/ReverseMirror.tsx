@@ -391,7 +391,7 @@ export default function ReverseMirror() {
                   </div>
                   <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
                     <div
-                      className="h-full w-full origin-left transform-gpu rounded-full transition-transform duration-300"
+                      className="h-full w-full origin-left rounded-full transition-transform duration-300"
                       style={{
                         transform: `scaleX(${Math.max(0, Math.min(100, audit.confidence_score)) / 100})`,
                         backgroundColor: tier.bar,

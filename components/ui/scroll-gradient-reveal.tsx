@@ -502,7 +502,7 @@ export function ScrollGradientReveal({
           {showBefore && (
             <div
               ref={beforeRef}
-              className="pointer-events-none absolute will-change-[opacity,transform]"
+              className="pointer-events-none absolute"
               style={{ ...before.style, ...textStyle, transform: before.base }}
             >
               {beforeText && (
@@ -520,7 +520,7 @@ export function ScrollGradientReveal({
           {showAfter && (
             <div
               ref={afterRef}
-              className="pointer-events-none absolute will-change-[opacity,transform]"
+              className="pointer-events-none absolute"
               style={{ ...after.style, ...textStyle, transform: after.base, opacity: 0 }}
             >
               {afterText && (

@@ -359,7 +359,7 @@ export function AgentDock({
             {isComposing && (
               <motion.div
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="absolute bottom-0 right-0 z-10 flex w-[calc(100vw-2rem)] max-w-[420px] origin-bottom-right transform-gpu flex-col-reverse overflow-hidden rounded-2xl border border-white/[0.16] bg-[#0b1d3a] p-2 text-white shadow-[0_20px_60px_rgba(11,29,58,0.42),inset_0_1px_0_rgba(255,255,255,0.18)] will-change-transform sm:w-[420px]"
+                className="absolute bottom-0 right-0 z-10 flex w-[calc(100vw-2rem)] max-w-[420px] origin-bottom-right flex-col-reverse overflow-hidden rounded-2xl border border-white/[0.16] bg-[#0b1d3a] p-2 text-white shadow-[0_20px_60px_rgba(11,29,58,0.42),inset_0_1px_0_rgba(255,255,255,0.18)] sm:w-[420px]"
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 key="agent-dock-panel"
@@ -383,7 +383,7 @@ export function AgentDock({
           {isComposing && (
             <motion.div
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="origin-bottom-right will-change-transform"
+              className="origin-bottom-right"
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               initial={{ opacity: 0, y: 12, scale: 0.96 }}
               key="agent-dock-composer"

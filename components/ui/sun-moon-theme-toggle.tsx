@@ -277,7 +277,7 @@ export function SunMoonThemeToggle({
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       className={cx(
         "relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full",
-        "border transition-[transform,filter,border-color,box-shadow] duration-150 transform-gpu active:scale-95",
+        "border transition-[transform,filter,border-color,box-shadow] duration-150 active:scale-95",
         sky ? "hover:brightness-105" : "bg-background hover:bg-muted",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b7cf0]/60 focus-visible:ring-offset-2",
         "disabled:pointer-events-none disabled:opacity-50",

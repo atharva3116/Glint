@@ -608,10 +608,10 @@ export default function HaldenScrollExperience({
     <>
       {/* Fixed bilinear-smoothed atmospheric bowl glow on an isolated GPU layer */}
       <div
-        className="atmo pointer-events-none overflow-hidden transform-gpu will-change-transform [backface-visibility:hidden]"
+        className="atmo pointer-events-none overflow-hidden transform-gpu"
         aria-hidden="true"
       >
-        <canvas ref={bgRef} width={96} height={60} className="transform-gpu [backface-visibility:hidden]" />
+        <canvas ref={bgRef} width={96} height={60} />
       </div>
 
       {/* Floating Glassmorphic Pill Navbar with Morphing Indicator */}
@@ -795,7 +795,7 @@ export default function HaldenScrollExperience({
           {/* Scroll-linked Glint Signal Stack */}
           <div
             ref={shipRef}
-            className="relative z-10 w-full max-w-[390px] flex flex-col gap-3.5 will-change-transform"
+            className="relative z-10 w-full max-w-[390px] flex flex-col gap-3.5"
           >
             {/* Primary P5 Critical Signal */}
             <GlowCard

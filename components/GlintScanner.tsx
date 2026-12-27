@@ -808,12 +808,10 @@ export default function GlintScanner({
         {/* Left: Zone 1 (Lens) + Zone 2 (Trace / 5-Step Pipeline) */}
         <div className="lg:col-span-5 flex flex-col gap-5">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ scale: isDragging ? 1.015 : 1, y: isDragging ? -2 : 0 }}
-            whileInView={{ opacity: 1, y: 0, transition: { ...BENTO_SPRING, delay: 0 } }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, scale: isDragging ? 1.015 : 1, y: isDragging ? -2 : 0 }}
             whileHover={{ y: -2 }}
-            transition={CARD_HOVER_SPRING}
+            transition={{ duration: 0.26, ease: SNAPPY_EASE }}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -833,7 +831,7 @@ export default function GlintScanner({
                 fileInputRef.current?.click();
               }
             }}
-            className={`transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl border-2 border-dashed transition-colors cursor-pointer p-6 min-h-[220px] flex flex-col items-center justify-center text-center shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] ${
+            className={`isolate rounded-2xl border-2 border-dashed transition-colors cursor-pointer p-6 min-h-[220px] flex flex-col items-center justify-center text-center shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] ${
               isDragging
                 ? 'border-blue-500 bg-blue-50/75'
                 : 'border-slate-300/95 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50/45'
@@ -890,12 +888,11 @@ export default function GlintScanner({
           {/* Instant Sample Scenarios */}
           <motion.div
             id="sample-screenshots"
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0, transition: { ...BENTO_SPRING, delay: 0.04 } }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -2 }}
-            transition={CARD_HOVER_SPRING}
-            className="scroll-mt-24 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
+            transition={{ duration: 0.26, delay: 0.02, ease: SNAPPY_EASE }}
+            className="scroll-mt-24 isolate rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
           >
             <div className="text-xs font-medium text-slate-600 mb-3">
               Or test with a sample screenshot
@@ -950,12 +947,11 @@ export default function GlintScanner({
 
           {/* Zone 2: 5-Step Pipeline */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0, transition: { ...BENTO_SPRING, delay: 0.08 } }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -2 }}
-            transition={CARD_HOVER_SPRING}
-            className="transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
+            transition={{ duration: 0.26, delay: 0.04, ease: SNAPPY_EASE }}
+            className="isolate rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
           >
             <div className="flex items-center justify-between mb-3.5">
               <span className="text-sm font-semibold text-slate-900">5-Step Agent Pipeline</span>
@@ -975,12 +971,12 @@ export default function GlintScanner({
                       x: current ? 4 : 0,
                     }}
                     transition={{ duration: 0.18, ease: SNAPPY_EASE }}
-                    className="transform-gpu flex items-start gap-3 py-2.5"
+                    className="flex items-start gap-3 py-2.5"
                   >
                     <motion.span
                       animate={{ scale: current ? 1.08 : 1 }}
                       transition={BENTO_SPRING}
-                      className={`relative w-6 h-6 rounded-full grid place-items-center text-[11px] font-semibold shrink-0 mt-0.5 tabular-nums transform-gpu ${
+                      className={`relative w-6 h-6 rounded-full grid place-items-center text-[11px] font-semibold shrink-0 mt-0.5 tabular-nums ${
                         done
                           ? isDark
                             ? 'bg-[#0b1630] text-[#2fe0d0] border border-[#2fe0d0]/40'
@@ -1041,12 +1037,11 @@ export default function GlintScanner({
 
         {/* Right: Zone 3 (Action / Intelligence Dossier) */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0, transition: { ...BENTO_SPRING, delay: 0.12 } }}
-          viewport={{ once: true, amount: 'some' }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
           whileHover={{ y: -2 }}
-          transition={CARD_HOVER_SPRING}
-          className="lg:col-span-7 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col"
+          transition={{ duration: 0.28, delay: 0.05, ease: SNAPPY_EASE }}
+          className="lg:col-span-7 isolate rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200/80">
             <div className="flex items-center gap-2.5">
@@ -1166,7 +1161,7 @@ export default function GlintScanner({
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
                       transition={{ duration: 0.24, ease: SNAPPY_EASE }}
                       whileHover={{ y: -2 }}
-                      className="transform-gpu will-change-transform px-4 py-3 rounded-xl bg-[#0e1f3d] text-white flex flex-wrap items-center justify-between gap-3"
+                      className="px-4 py-3 rounded-xl bg-[#0e1f3d] text-white flex flex-wrap items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2 text-xs font-medium min-w-0">
                         <ShieldAlert className="w-4 h-4 text-[#2fe0d0] shrink-0" strokeWidth={1.9} />
@@ -1290,7 +1285,7 @@ export default function GlintScanner({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: SNAPPY_EASE }}
-                    className="transform-gpu rounded-xl border border-slate-200/90 bg-slate-50 px-4 py-3 text-xs text-slate-600"
+                    className="rounded-xl border border-slate-200/90 bg-slate-50 px-4 py-3 text-xs text-slate-600"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="min-w-0">
@@ -1575,11 +1570,6 @@ export default function GlintScanner({
                           return (
                             <div
                               key={idx}
-                              style={
-                                !isOpen
-                                  ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 52px' }
-                                  : { contain: 'layout style' }
-                              }
                               className={`rounded-lg border transition-colors ${
                                 isOpen
                                   ? 'bg-[#eef3ff]/75 border-[#5b7cf0]/45'
@@ -1758,12 +1748,11 @@ export default function GlintScanner({
       {/* Zone 4: Radar Queue (Executive Action Cards) */}
       <motion.div
         id="radar"
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0, transition: { ...BENTO_SPRING, delay: 0.16 } }}
-        viewport={{ once: true, amount: 'some' }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -2 }}
-        transition={CARD_HOVER_SPRING}
-        className="mt-8 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden"
+        transition={{ duration: 0.28, delay: 0.06, ease: SNAPPY_EASE }}
+        className="mt-8 isolate rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden"
       >
         <div className="px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1813,10 +1802,7 @@ export default function GlintScanner({
               : 'No saved signals match the active filter.'}
           </div>
         ) : (
-          <div
-            className="overflow-x-auto"
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' }}
-          >
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200/80 bg-slate-50 text-xs font-medium text-slate-600">
@@ -1841,7 +1827,6 @@ export default function GlintScanner({
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
                         transition={{ duration: 0.24, ease: SNAPPY_EASE }}
                         whileHover={{ y: -2 }}
-                        style={{ contain: 'style' }}
                         onClick={() => {
                           setActiveRecordId(rec.id);
                           setResult(rec);
@@ -1850,7 +1835,7 @@ export default function GlintScanner({
                           setShowRiskBreakdown(false);
                           setViewMode('dossier');
                         }}
-                        className="transform-gpu will-change-transform [backface-visibility:hidden] border-b border-[#0b1d3a]/6 last:border-b-0 cursor-pointer hover:bg-[#f6f8fc] transition-colors"
+                        className="border-b border-[#0b1d3a]/6 last:border-b-0 cursor-pointer hover:bg-[#f6f8fc] transition-colors"
                       >
                         <td className="py-3.5 px-6">
                           <div className="text-sm font-medium text-[#0b1d3a]">{rec.person}</div>
@@ -2032,7 +2017,7 @@ export default function GlintScanner({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.96 }}
                 transition={{ duration: 0.22, ease: SNAPPY_EASE }}
-                className={`fixed top-24 left-5 right-5 sm:left-auto sm:right-6 z-[120] flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-xl max-w-sm sm:ml-auto will-change-transform ${
+                className={`fixed top-24 left-5 right-5 sm:left-auto sm:right-6 z-[120] flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-xl max-w-sm sm:ml-auto ${
                   toast.tone === 'error'
                     ? 'bg-[#fef2f2]/95 border-[#fecaca] text-[#991b1b]'
                     : toast.tone === 'info'

@@ -43,9 +43,9 @@ export type TextRevealProps = {
 const CRISP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const defaultStaggerTimes: Record<TextRevealPer, number> = {
-  char: 0.018,
-  line: 0.08,
-  word: 0.032,
+  char: 0.008,
+  line: 0.03,
+  word: 0.015,
 };
 
 const defaultContainerVariants: Variants = {
@@ -130,7 +130,7 @@ function SegmentItem({
 }) {
   const content =
     per === "line" ? (
-      <motion.span className="block will-change-transform" variants={variants}>
+      <motion.span className="block" variants={variants}>
         {segment}
       </motion.span>
     ) : per === "word" ? (
@@ -181,7 +181,7 @@ export function TextReveal({
   speedSegment = 1,
   trigger = true,
   inView = true,
-  amount = "some",
+  amount = 0.05,
   onAnimationComplete,
   onAnimationStart,
   segmentWrapperClassName,
@@ -197,7 +197,7 @@ export function TextReveal({
     ? presetVariants[preset]
     : { container: defaultContainerVariants, item: defaultItemVariants };
   const stagger = defaultStaggerTimes[per] / speedReveal;
-  const baseDuration = Math.min(0.45, Math.max(0.32, 0.38 / speedSegment));
+  const baseDuration = Math.min(0.32, Math.max(0.24, 0.28 / speedSegment));
 
   const containerVars: Variants = {
     ...base.container,

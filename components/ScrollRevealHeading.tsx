@@ -31,11 +31,11 @@ export default function ScrollRevealHeading({
 
   return (
     <MotionTag
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.42, ease: CRISP_EASE }}
-      className={`${className} will-change-transform`}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.28, ease: CRISP_EASE }}
+      className={className}
     >
       {lines.map((line, lineIdx) => (
         <React.Fragment key={lineIdx}>

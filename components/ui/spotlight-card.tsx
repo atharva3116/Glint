@@ -115,7 +115,7 @@ export function GlowCard({
       ref={cardRef}
       data-glow
       style={inlineStyles}
-      className={`${customSize ? '' : `${sizeMap[size]} aspect-[3/4]`} rounded-2xl relative shadow-[0_18px_48px_-22px_rgba(0,0,0,0.55)] backdrop-blur-xl transform-gpu isolate [backface-visibility:hidden] ${className}`}
+      className={`${customSize ? '' : `${sizeMap[size]} aspect-[3/4]`} rounded-2xl relative shadow-[0_18px_48px_-22px_rgba(0,0,0,0.55)] backdrop-blur-xl isolate ${className}`}
     >
       <div data-glow aria-hidden="true" />
       <div className="relative z-10 h-full">{children}</div>

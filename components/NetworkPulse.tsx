@@ -365,11 +365,10 @@ export default function NetworkPulse() {
 
       {/* Executive Console Frame */}
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 'some' }}
-        transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
-        className="mt-10 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden bg-[#f6f8fc]"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-10 isolate rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden bg-[#f6f8fc]"
       >
         {/* Navy Control Strip */}
         <div className="px-5 py-3.5 bg-[#0e1f3d] text-white flex flex-wrap items-center justify-between gap-4">
@@ -622,7 +621,7 @@ export default function NetworkPulse() {
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       whileHover={{ y: -2 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className={`transform-gpu will-change-transform rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                      className={`rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                         isFresh
                           ? 'bg-[#eef3ff] border-[#5b7cf0]/55'
                           : 'bg-white border-[#0b1d3a]/10 hover:border-[#0b1d3a]/20'
