@@ -242,7 +242,7 @@ function ShadowLinkPhysicsToy() {
         </span>
       </div>
 
-      <div className="rounded-xl bg-white/8 backdrop-blur-md border border-white/15 p-3.5 text-left">
+      <div className="rounded-xl bg-white/8 backdrop-blur-md transform-gpu isolate [backface-visibility:hidden] border border-white/15 p-3.5 text-left">
         <div className="flex items-center justify-between gap-2 text-xs text-white/80 mb-1.5">
           <span className="inline-flex items-center gap-1.5 font-medium text-white">
             <Link2 className="w-3.5 h-3.5 text-[#2fe0d0]" strokeWidth={2} />
@@ -388,7 +388,7 @@ function AgentPipelineScene() {
                     setActiveStep(idx);
                   }
                 }}
-                className={`rounded-xl flex flex-col justify-between p-4 border transform-gpu transition-[transform,background-color,border-color,box-shadow] duration-150 cursor-pointer backdrop-blur-md text-left ${
+                className={`rounded-xl flex flex-col justify-between p-4 border transform-gpu isolate [backface-visibility:hidden] transition-[transform,background-color,border-color,box-shadow] duration-150 cursor-pointer backdrop-blur-md text-left ${
                   isActive
                     ? 'bg-white/18 border-[#8fe6f4]/75 -translate-y-0.5 shadow-[0_12px_28px_rgba(0,0,0,0.28)]'
                     : 'bg-white/8 border-white/18 hover:bg-white/14'
@@ -435,7 +435,7 @@ function AgentPipelineScene() {
         })}
       </div>
 
-      <div className="rounded-xl bg-[#09152a]/80 backdrop-blur-md border border-white/14 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="rounded-xl bg-[#09152a]/80 backdrop-blur-md transform-gpu isolate [backface-visibility:hidden] border border-white/14 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0 text-xs font-medium text-white">
           <CheckCircle2 className="w-4 h-4 text-[#2fe0d0]" strokeWidth={2} />
           <span>

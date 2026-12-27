@@ -833,7 +833,7 @@ export default function GlintScanner({
                 fileInputRef.current?.click();
               }
             }}
-            className={`transform-gpu will-change-transform rounded-2xl border-2 border-dashed transition-colors cursor-pointer p-6 min-h-[220px] flex flex-col items-center justify-center text-center shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] ${
+            className={`transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl border-2 border-dashed transition-colors cursor-pointer p-6 min-h-[220px] flex flex-col items-center justify-center text-center shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] ${
               isDragging
                 ? 'border-blue-500 bg-blue-50/75'
                 : 'border-slate-300/95 bg-slate-50/80 hover:border-blue-400 hover:bg-blue-50/45'
@@ -895,7 +895,7 @@ export default function GlintScanner({
             viewport={{ once: true, amount: 'some' }}
             whileHover={{ y: -2 }}
             transition={CARD_HOVER_SPRING}
-            className="scroll-mt-24 transform-gpu will-change-transform rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
+            className="scroll-mt-24 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
           >
             <div className="text-xs font-medium text-slate-600 mb-3">
               Or test with a sample screenshot
@@ -955,7 +955,7 @@ export default function GlintScanner({
             viewport={{ once: true, amount: 'some' }}
             whileHover={{ y: -2 }}
             transition={CARD_HOVER_SPRING}
-            className="transform-gpu will-change-transform rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
+            className="transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] p-5"
           >
             <div className="flex items-center justify-between mb-3.5">
               <span className="text-sm font-semibold text-slate-900">5-Step Agent Pipeline</span>
@@ -1046,7 +1046,7 @@ export default function GlintScanner({
           viewport={{ once: true, amount: 'some' }}
           whileHover={{ y: -2 }}
           transition={CARD_HOVER_SPRING}
-          className="lg:col-span-7 transform-gpu will-change-transform rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col"
+          className="lg:col-span-7 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200/80">
             <div className="flex items-center gap-2.5">
@@ -1575,6 +1575,11 @@ export default function GlintScanner({
                           return (
                             <div
                               key={idx}
+                              style={
+                                !isOpen
+                                  ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 52px' }
+                                  : { contain: 'layout style' }
+                              }
                               className={`rounded-lg border transition-colors ${
                                 isOpen
                                   ? 'bg-[#eef3ff]/75 border-[#5b7cf0]/45'
@@ -1758,7 +1763,7 @@ export default function GlintScanner({
         viewport={{ once: true, amount: 'some' }}
         whileHover={{ y: -2 }}
         transition={CARD_HOVER_SPRING}
-        className="mt-8 transform-gpu will-change-transform rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden"
+        className="mt-8 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden"
       >
         <div className="px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1808,7 +1813,10 @@ export default function GlintScanner({
               : 'No saved signals match the active filter.'}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            className="overflow-x-auto"
+            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' }}
+          >
             <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200/80 bg-slate-50 text-xs font-medium text-slate-600">
@@ -1833,6 +1841,7 @@ export default function GlintScanner({
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
                         transition={{ duration: 0.24, ease: SNAPPY_EASE }}
                         whileHover={{ y: -2 }}
+                        style={{ contain: 'style' }}
                         onClick={() => {
                           setActiveRecordId(rec.id);
                           setResult(rec);
@@ -1841,7 +1850,7 @@ export default function GlintScanner({
                           setShowRiskBreakdown(false);
                           setViewMode('dossier');
                         }}
-                        className="transform-gpu will-change-transform border-b border-[#0b1d3a]/6 last:border-b-0 cursor-pointer hover:bg-[#f6f8fc] transition-colors"
+                        className="transform-gpu will-change-transform [backface-visibility:hidden] border-b border-[#0b1d3a]/6 last:border-b-0 cursor-pointer hover:bg-[#f6f8fc] transition-colors"
                       >
                         <td className="py-3.5 px-6">
                           <div className="text-sm font-medium text-[#0b1d3a]">{rec.person}</div>

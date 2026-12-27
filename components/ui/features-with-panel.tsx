@@ -628,11 +628,11 @@ export default function FeaturesWithPanel({
                     <AnimatePresence initial={false}>
                       {isActive && (
                         <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-                          className="w-full overflow-hidden lg:hidden"
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                          className="w-full overflow-hidden transform-gpu will-change-transform lg:hidden"
                         >
                           <Card className="relative mt-4 aspect-4/3 w-full overflow-hidden border-[#0b1d3a]/10 bg-[#f6f8fc] p-0 shadow-sm">
                             <div className="absolute inset-0">
@@ -648,7 +648,7 @@ export default function FeaturesWithPanel({
             </ul>
           </div>
 
-          <div className="sticky top-24 hidden lg:block">
+          <div className="sticky top-24 hidden transform-gpu isolate [backface-visibility:hidden] lg:block">
             <Card className="relative aspect-4/3 w-full overflow-hidden border-[#0b1d3a]/10 bg-[#f6f8fc] p-0 shadow-[0_24px_56px_-26px_rgba(11,29,58,0.22)]">
               <AnimatePresence mode="wait">
                 <motion.div

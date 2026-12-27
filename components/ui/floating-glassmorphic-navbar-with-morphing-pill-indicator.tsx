@@ -188,10 +188,22 @@ export function Component({
 
   // Stronger glass surface and elevation once the page scrolls
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let rafId = 0;
+    const sync = () => {
+      rafId = 0;
+      const next = window.scrollY > 8;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(sync);
+    };
+    sync();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   // Track visible section in exact sequential page order so the pill glides smoothly start to end
@@ -288,7 +300,7 @@ export function Component({
         <nav
           aria-label="Main"
           className={cn(
-            'relative flex items-center justify-between gap-2 rounded-full border border-[var(--glint-border)] px-2 py-2 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 md:gap-4',
+            'relative flex items-center justify-between gap-2 rounded-full border border-[var(--glint-border)] px-2 py-2 backdrop-blur-xl backdrop-saturate-150 transform-gpu will-change-transform isolate [backface-visibility:hidden] transition-[background-color,box-shadow,border-color] duration-300 md:gap-4',
             scrolled
               ? 'bg-[var(--glint-nav-bg-scrolled)] shadow-[var(--glint-shadow-strong)]'
               : 'bg-[var(--glint-nav-bg)] shadow-[var(--glint-shadow)]'
@@ -389,7 +401,7 @@ export function Component({
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
               transition={reduceMotion ? { duration: 0.1 } : SPRING}
               style={{ transformOrigin: 'top center' }}
-              className="absolute inset-x-0 top-full mt-2 rounded-3xl border border-[var(--glint-border)] bg-[var(--glint-nav-bg-scrolled)] p-2 shadow-[var(--glint-shadow-strong)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+              className="absolute inset-x-0 top-full mt-2 rounded-3xl border border-[var(--glint-border)] bg-[var(--glint-nav-bg-scrolled)] p-2 shadow-[var(--glint-shadow-strong)] backdrop-blur-xl backdrop-saturate-150 transform-gpu will-change-transform isolate [backface-visibility:hidden] md:hidden"
             >
               <NavLinks
                 items={navItems}

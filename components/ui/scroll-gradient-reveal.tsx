@@ -440,7 +440,7 @@ export function ScrollGradientReveal({
 
     canvas.addEventListener('webglcontextlost', onLost);
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('resize', kick);
+    window.addEventListener('resize', kick, { passive: true });
     read();
     shown = target;
     tick();

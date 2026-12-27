@@ -570,21 +570,34 @@ export default function HaldenScrollExperience({
         cur.soft += (tgt.soft - cur.soft) * 0.12;
       }
 
-      updateScrollState();
+      // Only execute scroll layout reads when scroll/resize/theme changed
+      if (scrollDirty || lastScrollPal !== pal) {
+        scrollDirty = false;
+        lastScrollPal = pal;
+        updateScrollState();
+      }
       drawBowl(now);
       rafId = window.requestAnimationFrame(tick);
     };
 
+    let scrollDirty = true;
+    let lastScrollPal: typeof LIGHT_PALETTE | null = null;
+    const markScrollDirty = () => {
+      scrollDirty = true;
+    };
+
     updateScrollState();
+    lastScrollPal = paletteRef.current;
+    scrollDirty = false;
     rafId = window.requestAnimationFrame(tick);
 
-    window.addEventListener('scroll', updateScrollState, { passive: true });
-    window.addEventListener('resize', updateScrollState, { passive: true });
+    window.addEventListener('scroll', markScrollDirty, { passive: true });
+    window.addEventListener('resize', markScrollDirty, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', updateScrollState);
-      window.removeEventListener('resize', updateScrollState);
+      window.removeEventListener('scroll', markScrollDirty);
+      window.removeEventListener('resize', markScrollDirty);
       document.body.classList.remove('ready');
     };
   }, []);
@@ -593,9 +606,12 @@ export default function HaldenScrollExperience({
 
   return (
     <>
-      {/* Fixed bilinear-smoothed atmospheric bowl glow */}
-      <div className="atmo" aria-hidden="true">
-        <canvas ref={bgRef} width={96} height={60} />
+      {/* Fixed bilinear-smoothed atmospheric bowl glow on an isolated GPU layer */}
+      <div
+        className="atmo pointer-events-none overflow-hidden transform-gpu will-change-transform [backface-visibility:hidden]"
+        aria-hidden="true"
+      >
+        <canvas ref={bgRef} width={96} height={60} className="transform-gpu [backface-visibility:hidden]" />
       </div>
 
       {/* Floating Glassmorphic Pill Navbar with Morphing Indicator */}

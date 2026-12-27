@@ -41,20 +41,35 @@ export function GlowCard({
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const syncPointer = (e: PointerEvent) => {
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const flush = () => {
+      rafId = 0;
       const card = cardRef.current;
       if (!card) return;
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const x = lastX - rect.left;
+      const y = lastY - rect.top;
       card.style.setProperty('--x', x.toFixed(1));
-      card.style.setProperty('--xp', (e.clientX / Math.max(1, window.innerWidth)).toFixed(3));
+      card.style.setProperty('--xp', (lastX / Math.max(1, window.innerWidth)).toFixed(3));
       card.style.setProperty('--y', y.toFixed(1));
-      card.style.setProperty('--yp', (e.clientY / Math.max(1, window.innerHeight)).toFixed(3));
+      card.style.setProperty('--yp', (lastY / Math.max(1, window.innerHeight)).toFixed(3));
+    };
+
+    const syncPointer = (e: PointerEvent) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(flush);
     };
 
     document.addEventListener('pointermove', syncPointer, { passive: true });
-    return () => document.removeEventListener('pointermove', syncPointer);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('pointermove', syncPointer);
+    };
   }, []);
 
   const { base, spread } = glowColorMap[glowColor];
@@ -100,7 +115,7 @@ export function GlowCard({
       ref={cardRef}
       data-glow
       style={inlineStyles}
-      className={`${customSize ? '' : `${sizeMap[size]} aspect-[3/4]`} rounded-2xl relative shadow-[0_18px_48px_-22px_rgba(0,0,0,0.55)] backdrop-blur-xl ${className}`}
+      className={`${customSize ? '' : `${sizeMap[size]} aspect-[3/4]`} rounded-2xl relative shadow-[0_18px_48px_-22px_rgba(0,0,0,0.55)] backdrop-blur-xl transform-gpu isolate [backface-visibility:hidden] ${className}`}
     >
       <div data-glow aria-hidden="true" />
       <div className="relative z-10 h-full">{children}</div>

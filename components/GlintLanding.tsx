@@ -572,7 +572,7 @@ function GlintLandingInner() {
       {/* ProfileCard Account Drawer / Modal (triggered by top-right "X apps" button) */}
       {profileOpen && userProfile && (
         <div
-          className="fixed inset-0 z-[80] bg-[#0b1d3a]/55 backdrop-blur-md flex items-start sm:items-center justify-end sm:justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-[80] bg-[#0b1d3a]/55 backdrop-blur-md transform-gpu isolate [backface-visibility:hidden] flex items-start sm:items-center justify-end sm:justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label="Glint account profile"

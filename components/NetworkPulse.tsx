@@ -369,7 +369,7 @@ export default function NetworkPulse() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 'some' }}
         transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
-        className="mt-10 transform-gpu will-change-transform rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden bg-[#f6f8fc]"
+        className="mt-10 transform-gpu will-change-transform isolate [backface-visibility:hidden] rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_rgba(15,23,42,0.04)] overflow-hidden bg-[#f6f8fc]"
       >
         {/* Navy Control Strip */}
         <div className="px-5 py-3.5 bg-[#0e1f3d] text-white flex flex-wrap items-center justify-between gap-4">
