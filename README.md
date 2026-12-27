@@ -1,6 +1,6 @@
 # Glint — AI Social Radar & Career Intelligence
 
-> **Live Demo:** https://your-project-name.vercel.app *(replace with your Vercel deployment URL)*
+> **Live Demo:** https://glint-two-omega.vercel.app/
 
 **Glint** is a multimodal AI career-intelligence agent that turns screenshots of **LinkedIn DMs, Discord pings, and Gmail threads** into ranked opportunities, transparent ghost-risk estimates, probable shadow links, and platform-native replies in seconds.
 
