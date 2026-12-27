@@ -6,7 +6,7 @@
 
 *Turn messy LinkedIn DMs, Gmail threads, and Discord invites into prioritized, one-click action plans — zero manual CRM entry.*
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://github.com/atharva3116/Glint)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://glint-two-omega.vercel.app/)
 [![Powered by Gemini](https://img.shields.io/badge/Gemini%202.0%20Flash%20Vision-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![React](https://img.shields.io/badge/React%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://vitejs.dev/)
